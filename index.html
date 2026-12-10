@@ -2,139 +2,183 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Google Login</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cardhollow Identity</title>
 
-    <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <style>
+    * { box-sizing: border-box; }
 
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f4f4f4;
-            min-height: 100vh;
-            display: grid;
-            place-items: center;
-            margin: 0;
-        }
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      margin: 0;
+      padding: 20px;
+    }
 
-        .container {
-            background: white;
-            padding: 30px;
-            border-radius: 14px;
-            width: min(340px, 85%);
-            text-align: center;
-            box-shadow: 0 4px 20px #0001;
-        }
+    .container {
+      background: white;
+      padding: 30px;
+      border-radius: 14px;
+      width: min(360px, 100%);
+      text-align: center;
+      box-shadow: 0 4px 20px #0001;
+    }
 
-        .profile {
-            display: none;
-        }
+    button {
+      padding: 11px 18px;
+      border: 0;
+      border-radius: 8px;
+      background: #4285f4;
+      color: white;
+      cursor: pointer;
+      margin: 5px;
+    }
 
-        .profile img {
-            width: 80px;
-            height: 80px;
-            border-radius: 50%;
-            object-fit: cover;
-        }
+    button:disabled {
+      opacity: .5;
+      cursor: wait;
+    }
 
-        button {
-            padding: 10px 18px;
-            border: 0;
-            border-radius: 8px;
-            background: #4285f4;
-            color: white;
-            cursor: pointer;
-            margin-top: 15px;
-        }
+    .secondary { background: #666; }
 
-        #status {
-            color: #666;
-            font-size: 13px;
-            margin-top: 15px;
-        }
-    </style>
+    .profile { display: none; }
+
+    .profile img {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    #status {
+      color: #666;
+      font-size: 13px;
+      margin-top: 15px;
+      overflow-wrap: anywhere;
+    }
+  </style>
 </head>
+
 <body>
-
 <div class="container">
-    <h2>Welcome!</h2>
 
-    <!-- Google Login -->
-    <div id="login">
-        <div id="g_id_onload"
-             data-client_id="598475060102-0tia94gr643a5lrt9pa9lesfqucrligc.apps.googleusercontent.com"
-             data-callback="handleGoogleLogin"
-             data-auto_prompt="false">
-        </div>
+  <h2>Cardhollow Identity</h2>
 
-        <div class="g_id_signin"
-             data-type="standard"
-             data-theme="outline"
-             data-size="large"
-             data-shape="rectangular">
-        </div>
-    </div>
+  <div id="login">
+    <button id="googleLogin">Continue with Google</button>
+  </div>
 
-    <!-- User Profile -->
-    <div class="profile" id="profile">
-        <img id="avatar" alt="Profile picture">
-        <h3 id="name"></h3>
-        <p id="email"></p>
-        <button onclick="logout()">Sign out</button>
-    </div>
+  <div class="profile" id="profile">
+    <img id="avatar" alt="Profile picture">
+    <h3 id="name"></h3>
+    <p id="email"></p>
+    <p id="uid" style="font-size:11px;overflow-wrap:anywhere"></p>
+    <button id="logout" class="secondary">Sign out</button>
+  </div>
 
-    <p id="status">Not signed in</p>
+  <p id="status">Initializing...</p>
+
 </div>
 
-<script>
-    let currentUser = null;
+<script type="module">
+  import { initializeApp }
+    from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
 
-    function handleGoogleLogin(response) {
-        try {
-            const payload = JSON.parse(
-                atob(
-                    response.credential.split('.')[1]
-                    .replace(/-/g, '+')
-                    .replace(/_/g, '/')
-                )
-            );
+  import {
+    getAuth,
+    GoogleAuthProvider,
+    signInWithRedirect,
+    getRedirectResult,
+    onAuthStateChanged,
+    signOut
+  } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
 
-            currentUser = {
-                id: payload.sub,
-                name: payload.name,
-                email: payload.email,
-                emailVerified: payload.email_verified,
-                picture: payload.picture
-            };
 
-            document.getElementById("login").style.display = "none";
-            document.getElementById("profile").style.display = "block";
+  // INSERT YOUR FIREBASE CONFIGURATION
+  const firebaseConfig = {
+    apiKey: "YOUR_API_KEY",
+    authDomain: "YOUR_PROJECT.firebaseapp.com",
+    projectId: "YOUR_PROJECT_ID",
+    storageBucket: "YOUR_PROJECT.firebasestorage.app",
+    messagingSenderId: "YOUR_SENDER_ID",
+    appId: "YOUR_APP_ID"
+  };
 
-            document.getElementById("avatar").src = currentUser.picture;
-            document.getElementById("name").textContent = currentUser.name;
-            document.getElementById("email").textContent = currentUser.email;
 
-            document.getElementById("status").textContent = "Successfully signed in!";
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const provider = new GoogleAuthProvider();
 
-            console.log("Google identity:", currentUser);
+  const login = document.getElementById("login");
+  const profile = document.getElementById("profile");
+  const status = document.getElementById("status");
 
-        } catch (error) {
-            console.error(error);
-            document.getElementById("status").textContent = "Login failed.";
-        }
+  // Start Google login
+  document.getElementById("googleLogin").onclick =
+    async () => {
+      try {
+        status.textContent = "Redirecting to Google...";
+        await signInWithRedirect(auth, provider);
+      } catch (error) {
+        console.error(error);
+        status.textContent = error.message;
+      }
+    };
+
+
+  // Retrieve result after returning from Google
+  try {
+    await getRedirectResult(auth);
+  } catch (error) {
+    console.error(error);
+    status.textContent = error.message;
+  }
+
+
+  // Monitor authentication state
+  onAuthStateChanged(auth, user => {
+    if (user) {
+      login.style.display = "none";
+      profile.style.display = "block";
+
+      document.getElementById("avatar").src =
+        user.photoURL || "";
+
+      document.getElementById("name").textContent =
+        user.displayName || "User";
+
+      document.getElementById("email").textContent =
+        user.email || "";
+
+      document.getElementById("uid").textContent =
+        "UID: " + user.uid;
+
+      status.textContent = "Authenticated";
+
+      console.log("Firebase user:", user);
+    } else {
+      login.style.display = "block";
+      profile.style.display = "none";
+      status.textContent = "Not signed in";
     }
+  });
 
-    function logout() {
-        currentUser = null;
 
-        document.getElementById("login").style.display = "block";
-        document.getElementById("profile").style.display = "none";
-        document.getElementById("status").textContent = "Signed out";
+  // Sign out
+  document.getElementById("logout").onclick =
+    async () => {
+      try {
+        await signOut(auth);
+        status.textContent = "Signed out";
+      } catch (error) {
+        status.textContent = error.message;
+      }
+    };
 
-        google.accounts.id.disableAutoSelect();
-    }
 </script>
-
 </body>
 </html>
