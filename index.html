@@ -1,0 +1,140 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Google Login</title>
+
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f4f4;
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            margin: 0;
+        }
+
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 14px;
+            width: min(340px, 85%);
+            text-align: center;
+            box-shadow: 0 4px 20px #0001;
+        }
+
+        .profile {
+            display: none;
+        }
+
+        .profile img {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        button {
+            padding: 10px 18px;
+            border: 0;
+            border-radius: 8px;
+            background: #4285f4;
+            color: white;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+
+        #status {
+            color: #666;
+            font-size: 13px;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Welcome!</h2>
+
+    <!-- Google Login -->
+    <div id="login">
+        <div id="g_id_onload"
+             data-client_id="598475060102-0tia94gr643a5lrt9pa9lesfqucrligc.apps.googleusercontent.com"
+             data-callback="handleGoogleLogin"
+             data-auto_prompt="false">
+        </div>
+
+        <div class="g_id_signin"
+             data-type="standard"
+             data-theme="outline"
+             data-size="large"
+             data-shape="rectangular">
+        </div>
+    </div>
+
+    <!-- User Profile -->
+    <div class="profile" id="profile">
+        <img id="avatar" alt="Profile picture">
+        <h3 id="name"></h3>
+        <p id="email"></p>
+        <button onclick="logout()">Sign out</button>
+    </div>
+
+    <p id="status">Not signed in</p>
+</div>
+
+<script>
+    let currentUser = null;
+
+    function handleGoogleLogin(response) {
+        try {
+            const payload = JSON.parse(
+                atob(
+                    response.credential.split('.')[1]
+                    .replace(/-/g, '+')
+                    .replace(/_/g, '/')
+                )
+            );
+
+            currentUser = {
+                id: payload.sub,
+                name: payload.name,
+                email: payload.email,
+                emailVerified: payload.email_verified,
+                picture: payload.picture
+            };
+
+            document.getElementById("login").style.display = "none";
+            document.getElementById("profile").style.display = "block";
+
+            document.getElementById("avatar").src = currentUser.picture;
+            document.getElementById("name").textContent = currentUser.name;
+            document.getElementById("email").textContent = currentUser.email;
+
+            document.getElementById("status").textContent = "Successfully signed in!";
+
+            console.log("Google identity:", currentUser);
+
+        } catch (error) {
+            console.error(error);
+            document.getElementById("status").textContent = "Login failed.";
+        }
+    }
+
+    function logout() {
+        currentUser = null;
+
+        document.getElementById("login").style.display = "block";
+        document.getElementById("profile").style.display = "none";
+        document.getElementById("status").textContent = "Signed out";
+
+        google.accounts.id.disableAutoSelect();
+    }
+</script>
+
+</body>
+</html>
