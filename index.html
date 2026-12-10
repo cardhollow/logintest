@@ -98,16 +98,18 @@
   } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
 
 
-  // INSERT YOUR FIREBASE CONFIGURATION
-  const firebaseConfig = {
-    apiKey: "YOUR_API_KEY",
-    authDomain: "YOUR_PROJECT.firebaseapp.com",
-    projectId: "YOUR_PROJECT_ID",
-    storageBucket: "YOUR_PROJECT.firebasestorage.app",
-    messagingSenderId: "YOUR_SENDER_ID",
-    appId: "YOUR_APP_ID"
-  };
 
+  // Your web app's Firebase configuration
+  // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+  const firebaseConfig = {
+    apiKey: "AIzaSyAc92WJhFaVkbrqdszOovCZuhec1qHCVQ0",
+    authDomain: "cardhollowos.firebaseapp.com",
+    projectId: "cardhollowos",
+    storageBucket: "cardhollowos.firebasestorage.app",
+    messagingSenderId: "112822907352",
+    appId: "1:112822907352:web:a6271bde9e17d5884cc2ad",
+    measurementId: "G-C24PMFHEXG"
+  };
 
   const app = initializeApp(firebaseConfig);
   const auth = getAuth(app);
