@@ -2,184 +2,983 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Cardhollow Identity</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CardhollowOS — Sign in</title>
 
-  <style>
-    * { box-sizing: border-box; }
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #101114;
+  --surface: #191b20;
+  --surface2: #22252c;
+  --border: #30343d;
+  --text: #f3f4f6;
+  --muted: #9ca3af;
+  --accent: #8b7cff;
+  --danger: #f87171;
+  --success: #4ade80;
+}
 
-    body {
-      font-family: Arial, sans-serif;
-      background: #f4f4f4;
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      margin: 0;
-      padding: 20px;
-    }
+* { box-sizing: border-box; }
 
-    .container {
-      background: white;
-      padding: 30px;
-      border-radius: 14px;
-      width: min(360px, 100%);
-      text-align: center;
-      box-shadow: 0 4px 20px #0001;
-    }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
 
-    button {
-      padding: 11px 18px;
-      border: 0;
-      border-radius: 8px;
-      background: #4285f4;
-      color: white;
-      cursor: pointer;
-      margin: 5px;
-    }
+button, input { font: inherit; }
 
-    button:disabled {
-      opacity: .5;
-      cursor: wait;
-    }
+button {
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 11px 15px;
+  color: var(--text);
+  background: var(--surface2);
+  cursor: pointer;
+  transition: .15s;
+}
 
-    .secondary { background: #666; }
+button:hover { filter: brightness(1.2); }
+button:disabled { opacity: .5; cursor: not-allowed; }
 
-    .profile { display: none; }
+.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
+}
 
-    .profile img {
-      width: 80px;
-      height: 80px;
-      border-radius: 50%;
-      object-fit: cover;
-    }
+.danger {
+  color: var(--danger);
+  border-color: #713b43;
+}
 
-    #status {
-      color: #666;
-      font-size: 13px;
-      margin-top: 15px;
-      overflow-wrap: anywhere;
-    }
-  </style>
+input {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: #111318;
+  color: var(--text);
+  outline: none;
+}
+
+input:focus { border-color: var(--accent); }
+
+.container {
+  width: min(920px, calc(100% - 28px));
+  margin: 45px auto;
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  padding: 24px;
+}
+
+.auth-panel {
+  width: min(420px, calc(100% - 28px));
+  margin: 10vh auto;
+}
+
+h1 { font-size: 25px; margin: 0 0 7px; }
+h2 { font-size: 19px; margin: 0 0 15px; }
+p { color: var(--muted); }
+
+.field { margin: 15px 0; }
+.field label {
+  display: block;
+  margin-bottom: 7px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.actions {
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+  margin-top: 15px;
+}
+
+.actions button { flex: 1; }
+
+.hidden { display: none !important; }
+
+#message {
+  margin-top: 14px;
+  min-height: 20px;
+  font-size: 13px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+#message.error { color: var(--danger); }
+#message.success { color: var(--success); }
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.user-info { color: var(--muted); font-size: 13px; }
+
+.drive-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.folder-path {
+  color: var(--muted);
+  font-size: 13px;
+  margin: 13px 0;
+  overflow-wrap: anywhere;
+}
+
+.file-list {
+  margin-top: 15px;
+  display: grid;
+  gap: 9px;
+}
+
+.file {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #15171c;
+  min-width: 0;
+}
+
+.file-main {
+  min-width: 0;
+  flex: 1;
+}
+
+.file-name {
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+
+.file-meta {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.file-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.file-actions button {
+  padding: 7px 10px;
+  font-size: 12px;
+}
+
+.empty {
+  padding: 35px 12px;
+  text-align: center;
+  color: var(--muted);
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+}
+
+.small { font-size: 12px; color: var(--muted); }
+
+@media (max-width: 560px) {
+  .container { margin: 18px auto; }
+  .panel { padding: 17px; }
+  .file { align-items: flex-start; flex-direction: column; }
+  .file-actions { width: 100%; }
+  .file-actions button { flex: 1; }
+}
+</style>
 </head>
 
 <body>
-<div class="container">
 
-  <h2>Cardhollow Identity</h2>
+<!-- AUTHENTICATION -->
+<section id="authScreen" class="auth-panel panel">
+  <h1>CardhollowOS</h1>
+  <p>Sign in to your account.</p>
 
-  <div id="login">
-    <button id="googleLogin">Continue with Google</button>
+  <div class="field">
+    <label for="email">Email</label>
+    <input id="email" type="email" autocomplete="email"
+      placeholder="you@example.com">
   </div>
 
-  <div class="profile" id="profile">
-    <img id="avatar" alt="Profile picture">
-    <h3 id="name"></h3>
-    <p id="email"></p>
-    <p id="uid" style="font-size:11px;overflow-wrap:anywhere"></p>
-    <button id="logout" class="secondary">Sign out</button>
+  <div class="field">
+    <label for="password">Password</label>
+    <input id="password" type="password"
+      autocomplete="current-password" placeholder="Password">
   </div>
 
-  <p id="status">Initializing...</p>
+  <div class="actions">
+    <button class="primary" id="loginBtn">Sign in</button>
+    <button id="registerBtn">Create account</button>
+  </div>
 
-</div>
+  <div class="actions">
+    <button id="googleLoginBtn">Continue with Google</button>
+  </div>
+
+  <div class="actions">
+    <button id="resetBtn">Forgot password?</button>
+  </div>
+
+  <div id="message"></div>
+</section>
+
+<!-- MAIN APPLICATION -->
+<main id="appScreen" class="container hidden">
+
+  <div class="topbar">
+    <div>
+      <h1>CardhollowOS</h1>
+      <div id="userInfo" class="user-info"></div>
+    </div>
+    <button id="logoutBtn">Sign out</button>
+  </div>
+
+  <section class="panel">
+    <div class="drive-header">
+      <div>
+        <h2>Google Drive</h2>
+        <p class="small">Connect your Google Drive to manage your files.</p>
+      </div>
+      <div class="actions" style="margin:0">
+        <button class="primary" id="connectDriveBtn">Connect Drive</button>
+        <button id="disconnectDriveBtn" class="hidden">Disconnect</button>
+      </div>
+    </div>
+
+    <div id="driveMessage" class="small" style="margin-top:12px">
+      Google Drive is not connected.
+    </div>
+
+    <div id="driveControls" class="hidden">
+      <div class="actions">
+        <button id="chooseFolderBtn" class="primary">Choose folder</button>
+        <button id="uploadBtn">Upload file</button>
+        <button id="refreshBtn">Refresh</button>
+      </div>
+
+      <input id="uploadInput" type="file" class="hidden">
+
+      <div id="folderPath" class="folder-path">
+        No folder selected.
+      </div>
+
+      <div id="fileList" class="file-list">
+        <div class="empty">Choose a Google Drive folder to begin.</div>
+      </div>
+    </div>
+  </section>
+
+</main>
 
 <script type="module">
-  import { initializeApp }
-    from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
+import { initializeApp } from
+  "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 
-  import {
-    getAuth,
-    GoogleAuthProvider,
-    signInWithRedirect,
-    getRedirectResult,
-    onAuthStateChanged,
-    signOut
-  } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
-
-
-
-  // Your web app's Firebase configuration
-  // For Firebase JS SDK v7.20.0 and later, measurementId is optional
-  const firebaseConfig = {
-    apiKey: "AIzaSyAc92WJhFaVkbrqdszOovCZuhec1qHCVQ0",
-    authDomain: "cardhollowos.firebaseapp.com",
-    projectId: "cardhollowos",
-    storageBucket: "cardhollowos.firebasestorage.app",
-    messagingSenderId: "112822907352",
-    appId: "1:112822907352:web:a6271bde9e17d5884cc2ad",
-    measurementId: "G-C24PMFHEXG"
-  };
-
-  const app = initializeApp(firebaseConfig);
-  const auth = getAuth(app);
-  const provider = new GoogleAuthProvider();
-
-  const login = document.getElementById("login");
-  const profile = document.getElementById("profile");
-  const status = document.getElementById("status");
-
-  // Start Google login
-  document.getElementById("googleLogin").onclick =
-    async () => {
-      try {
-        status.textContent = "Redirecting to Google...";
-        await signInWithRedirect(auth, provider);
-      } catch (error) {
-        console.error(error);
-        status.textContent = error.message;
-      }
-    };
+import {
+  getAuth,
+  GoogleAuthProvider,
+  signInWithPopup,
+  signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
+  sendPasswordResetEmail,
+  signOut,
+  onAuthStateChanged
+} from
+  "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 
 
-  // Retrieve result after returning from Google
-  try {
-    await getRedirectResult(auth);
-  } catch (error) {
-    console.error(error);
-    status.textContent = error.message;
+/* =========================================
+   CONFIGURATION
+========================================= */
+
+// Firebase configuration
+const firebaseConfig = {
+  apiKey: "AIzaSyDwUSYeeKrZqExiBbf3fxMAIJHPW3dcSkY",
+  authDomain: "cardhollowos-e048a.firebaseapp.com",
+  projectId: "cardhollowos-e048a",
+  storageBucket: "cardhollowos-e048a.firebasestorage.app",
+  messagingSenderId: "913649653277",
+  appId: "1:913649653277:web:43bc2955307350865658f4",
+  measurementId: "G-2SVD9JBFQC"
+};
+
+// Google Drive / Picker configuration
+const GOOGLE_CLIENT_ID =
+  "913649653277-8mlnvicfuequho3ugh04mo1mf1n70lrh.apps.googleusercontent.com";
+
+const GOOGLE_API_KEY =
+  "AIzaSyDwUSYeeKrZqExiBbf3fxMAIJHPW3dcSkY";
+
+const GOOGLE_APP_ID = "913649653277";
+
+const DRIVE_SCOPE =
+  "https://www.googleapis.com/auth/drive.file";
+
+
+/* =========================================
+   FIREBASE
+========================================= */
+
+const firebaseApp = initializeApp(firebaseConfig);
+const auth = getAuth(firebaseApp);
+
+const googleProvider = new GoogleAuthProvider();
+googleProvider.setCustomParameters({
+  prompt: "select_account"
+});
+
+
+/* =========================================
+   ELEMENTS
+========================================= */
+
+const $ = id => document.getElementById(id);
+
+const authScreen = $("authScreen");
+const appScreen = $("appScreen");
+const message = $("message");
+const driveMessage = $("driveMessage");
+const driveControls = $("driveControls");
+const fileList = $("fileList");
+
+let currentUser = null;
+let accessToken = null;
+let tokenClient = null;
+let pickerLoaded = false;
+let selectedFolder = null;
+let selectedFolderName = "";
+
+
+/* =========================================
+   MESSAGES
+========================================= */
+
+function showMessage(text, type = "") {
+  message.textContent = text;
+  message.className = type;
+}
+
+function showDriveMessage(text, type = "") {
+  driveMessage.textContent = text;
+  driveMessage.className = "small " + type;
+}
+
+function friendlyError(error) {
+  return error?.message || String(error);
+}
+
+
+/* =========================================
+   FIREBASE AUTHENTICATION
+========================================= */
+
+$("loginBtn").addEventListener("click", async () => {
+  const email = $("email").value.trim();
+  const password = $("password").value;
+
+  if (!email || !password) {
+    showMessage("Enter your email and password.", "error");
+    return;
   }
 
+  try {
+    await signInWithEmailAndPassword(auth, email, password);
+    showMessage("");
+  } catch (error) {
+    showMessage(friendlyError(error), "error");
+  }
+});
 
-  // Monitor authentication state
-  onAuthStateChanged(auth, user => {
-    if (user) {
-      login.style.display = "none";
-      profile.style.display = "block";
+$("registerBtn").addEventListener("click", async () => {
+  const email = $("email").value.trim();
+  const password = $("password").value;
 
-      document.getElementById("avatar").src =
-        user.photoURL || "";
+  if (!email || !password) {
+    showMessage("Enter your email and password.", "error");
+    return;
+  }
 
-      document.getElementById("name").textContent =
-        user.displayName || "User";
+  if (password.length < 6) {
+    showMessage("Password must contain at least 6 characters.", "error");
+    return;
+  }
 
-      document.getElementById("email").textContent =
-        user.email || "";
+  try {
+    await createUserWithEmailAndPassword(auth, email, password);
+    showMessage("");
+  } catch (error) {
+    showMessage(friendlyError(error), "error");
+  }
+});
 
-      document.getElementById("uid").textContent =
-        "UID: " + user.uid;
+$("googleLoginBtn").addEventListener("click", async () => {
+  try {
+    await signInWithPopup(auth, googleProvider);
+    showMessage("");
+  } catch (error) {
+    showMessage(friendlyError(error), "error");
+  }
+});
 
-      status.textContent = "Authenticated";
+$("resetBtn").addEventListener("click", async () => {
+  const email = $("email").value.trim();
 
-      console.log("Firebase user:", user);
-    } else {
-      login.style.display = "block";
-      profile.style.display = "none";
-      status.textContent = "Not signed in";
+  if (!email) {
+    showMessage("Enter your email address first.", "error");
+    return;
+  }
+
+  try {
+    await sendPasswordResetEmail(auth, email);
+    showMessage("Password reset email sent.", "success");
+  } catch (error) {
+    showMessage(friendlyError(error), "error");
+  }
+});
+
+$("logoutBtn").addEventListener("click", async () => {
+  disconnectDrive(false);
+  await signOut(auth);
+});
+
+onAuthStateChanged(auth, user => {
+  currentUser = user;
+
+  if (user) {
+    authScreen.classList.add("hidden");
+    appScreen.classList.remove("hidden");
+
+    $("userInfo").textContent =
+      user.displayName || user.email || user.uid;
+  } else {
+    authScreen.classList.remove("hidden");
+    appScreen.classList.add("hidden");
+  }
+});
+
+
+/* =========================================
+   LOAD GOOGLE LIBRARIES
+========================================= */
+
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = src;
+    script.async = true;
+    script.onload = resolve;
+    script.onerror = () => reject(
+      new Error("Could not load Google library: " + src)
+    );
+    document.head.appendChild(script);
+  });
+}
+
+async function loadGoogleLibraries() {
+  if (window.google?.accounts?.oauth2 && pickerLoaded) return;
+
+  if (!window.google?.accounts?.oauth2) {
+    await loadScript("https://accounts.google.com/gsi/client");
+  }
+
+  if (!window.gapi) {
+    await loadScript("https://apis.google.com/js/api.js");
+  }
+
+  await new Promise((resolve, reject) => {
+    window.gapi.load("picker", {
+      callback: () => {
+        pickerLoaded = true;
+        resolve();
+      },
+      onerror: () => reject(
+        new Error("Google Picker could not be loaded.")
+      )
+    });
+  });
+
+  tokenClient = window.google.accounts.oauth2.initTokenClient({
+    client_id: GOOGLE_CLIENT_ID,
+    scope: DRIVE_SCOPE,
+    callback: response => {
+      if (response.error) {
+        showDriveMessage(
+          "Google authorization failed: " + response.error,
+          "error"
+        );
+        return;
+      }
+
+      accessToken = response.access_token;
+
+      $("disconnectDriveBtn").classList.remove("hidden");
+      driveControls.classList.remove("hidden");
+
+      showDriveMessage("Google Drive connected.", "success");
+
+      if (selectedFolder) {
+        loadFiles();
+      } else {
+        $("folderPath").textContent =
+          "Choose a folder to view its contents.";
+      }
+    }
+  });
+}
+
+
+/* =========================================
+   CONNECT GOOGLE DRIVE
+========================================= */
+
+$("connectDriveBtn").addEventListener("click", async () => {
+  try {
+    if (!currentUser) {
+      throw new Error("Sign in to CardhollowOS first.");
+    }
+
+    showDriveMessage("Connecting to Google Drive...");
+
+    await loadGoogleLibraries();
+
+    tokenClient.requestAccessToken({
+      prompt: ""
+    });
+
+  } catch (error) {
+    showDriveMessage(friendlyError(error), "error");
+  }
+});
+
+
+/* =========================================
+   DISCONNECT GOOGLE DRIVE
+========================================= */
+
+function disconnectDrive(revoke = true) {
+  if (revoke && accessToken && window.google?.accounts?.oauth2) {
+    try {
+      window.google.accounts.oauth2.revoke(accessToken);
+    } catch (_) {}
+  }
+
+  accessToken = null;
+  selectedFolder = null;
+  selectedFolderName = "";
+
+  driveControls.classList.add("hidden");
+  $("disconnectDriveBtn").classList.add("hidden");
+
+  fileList.innerHTML =
+    '<div class="empty">Choose a Google Drive folder to begin.</div>';
+
+  $("folderPath").textContent = "No folder selected.";
+
+  showDriveMessage("Google Drive is disconnected.");
+}
+
+$("disconnectDriveBtn").addEventListener("click", () => {
+  disconnectDrive(true);
+});
+
+
+/* =========================================
+   GOOGLE PICKER
+========================================= */
+
+$("chooseFolderBtn").addEventListener("click", async () => {
+  try {
+    if (!accessToken) {
+      throw new Error("Connect Google Drive first.");
+    }
+
+    await loadGoogleLibraries();
+
+    const folderView = new google.picker.DocsView(
+      google.picker.ViewId.FOLDERS
+    );
+
+    folderView.setIncludeFolders(true);
+    folderView.setSelectFolderEnabled(true);
+    folderView.setMimeTypes("application/vnd.google-apps.folder");
+
+    const picker = new google.picker.PickerBuilder()
+      .addView(folderView)
+      .setOAuthToken(accessToken)
+      .setDeveloperKey(GOOGLE_API_KEY)
+      .setAppId(GOOGLE_APP_ID)
+      .setTitle("Select a Google Drive folder")
+      .setCallback(pickerCallback)
+      .build();
+
+    picker.setVisible(true);
+
+  } catch (error) {
+    showDriveMessage(friendlyError(error), "error");
+  }
+});
+
+function pickerCallback(data) {
+  if (data.action !== google.picker.Action.PICKED) return;
+
+  const document = data.docs?.[0];
+
+  if (!document) return;
+
+  selectedFolder = document.id;
+  selectedFolderName = document.name || "Selected folder";
+
+  $("folderPath").textContent =
+    "Selected folder: " + selectedFolderName;
+
+  loadFiles();
+}
+
+
+/* =========================================
+   DRIVE API HELPER
+========================================= */
+
+async function driveRequest(url, options = {}) {
+  if (!accessToken) {
+    throw new Error("Google Drive is not connected.");
+  }
+
+  const response = await fetch(url, {
+    ...options,
+    headers: {
+      Authorization: "Bearer " + accessToken,
+      ...(options.headers || {})
     }
   });
 
+  if (!response.ok) {
+    let detail = "";
 
-  // Sign out
-  document.getElementById("logout").onclick =
-    async () => {
-      try {
-        await signOut(auth);
-        status.textContent = "Signed out";
-      } catch (error) {
-        status.textContent = error.message;
+    try {
+      const data = await response.json();
+      detail = data.error?.message || "";
+    } catch (_) {}
+
+    throw new Error(
+      detail || `Google Drive error (${response.status})`
+    );
+  }
+
+  if (response.status === 204) return null;
+
+  return response;
+}
+
+
+/* =========================================
+   LIST FILES
+========================================= */
+
+async function loadFiles() {
+  if (!selectedFolder) {
+    fileList.innerHTML =
+      '<div class="empty">Select a folder first.</div>';
+    return;
+  }
+
+  fileList.innerHTML =
+    '<div class="empty">Loading files...</div>';
+
+  try {
+    const query = encodeURIComponent(
+      `'${selectedFolder}' in parents and trashed = false`
+    );
+
+    const fields = encodeURIComponent(
+      "files(id,name,mimeType,size,modifiedTime,webViewLink),nextPageToken"
+    );
+
+    const url =
+      "https://www.googleapis.com/drive/v3/files" +
+      `?q=${query}` +
+      `&fields=${fields}` +
+      "&pageSize=100" +
+      "&orderBy=folder,name" +
+      "&supportsAllDrives=true" +
+      "&includeItemsFromAllDrives=true";
+
+    const response = await driveRequest(url);
+    const data = await response.json();
+
+    renderFiles(data.files || []);
+
+    showDriveMessage(
+      `${data.files?.length || 0} items loaded.`,
+      "success"
+    );
+
+    if (data.nextPageToken) {
+      showDriveMessage(
+        "Showing the first 100 items. Additional pages are available through the Drive API."
+      );
+    }
+
+  } catch (error) {
+    fileList.innerHTML =
+      '<div class="empty">Could not load files.</div>';
+
+    showDriveMessage(friendlyError(error), "error");
+  }
+}
+
+$("refreshBtn").addEventListener("click", loadFiles);
+
+
+/* =========================================
+   RENDER FILES
+========================================= */
+
+function renderFiles(files) {
+  fileList.innerHTML = "";
+
+  if (!files.length) {
+    fileList.innerHTML =
+      '<div class="empty">This folder is empty, or no files are accessible to this app.</div>';
+    return;
+  }
+
+  for (const file of files) {
+    const isFolder =
+      file.mimeType === "application/vnd.google-apps.folder";
+
+    const item = document.createElement("div");
+    item.className = "file";
+
+    const main = document.createElement("div");
+    main.className = "file-main";
+
+    const name = document.createElement("div");
+    name.className = "file-name";
+    name.textContent = (isFolder ? "📁 " : "📄 ") + file.name;
+
+    const meta = document.createElement("div");
+    meta.className = "file-meta";
+
+    const modified = file.modifiedTime
+      ? new Date(file.modifiedTime).toLocaleString()
+      : "Unknown date";
+
+    meta.textContent = modified;
+
+    main.append(name, meta);
+
+    const actions = document.createElement("div");
+    actions.className = "file-actions";
+
+    if (isFolder) {
+      const openButton = document.createElement("button");
+      openButton.textContent = "Open";
+      openButton.addEventListener("click", () => {
+        selectedFolder = file.id;
+        selectedFolderName = file.name;
+        $("folderPath").textContent =
+          "Folder: " + file.name;
+        loadFiles();
+      });
+      actions.append(openButton);
+    } else {
+      const downloadButton = document.createElement("button");
+      downloadButton.textContent = "Download";
+      downloadButton.addEventListener("click", () => downloadFile(file));
+      actions.append(downloadButton);
+    }
+
+    const renameButton = document.createElement("button");
+    renameButton.textContent = "Rename";
+    renameButton.addEventListener("click", () => renameFile(file));
+    actions.append(renameButton);
+
+    const deleteButton = document.createElement("button");
+    deleteButton.textContent = "Delete";
+    deleteButton.className = "danger";
+    deleteButton.addEventListener("click", () => deleteFile(file));
+    actions.append(deleteButton);
+
+    item.append(main, actions);
+    fileList.append(item);
+  }
+}
+
+
+/* =========================================
+   DOWNLOAD FILE
+========================================= */
+
+async function downloadFile(file) {
+  try {
+    const response = await driveRequest(
+      `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(file.id)}?alt=media`
+    );
+
+    const blob = await response.blob();
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = file.name;
+    link.click();
+
+    URL.revokeObjectURL(url);
+
+  } catch (error) {
+    showDriveMessage(friendlyError(error), "error");
+  }
+}
+
+
+/* =========================================
+   RENAME FILE
+========================================= */
+
+async function renameFile(file) {
+  const newName = prompt("Enter the new name:", file.name);
+
+  if (!newName || newName.trim() === file.name) return;
+
+  try {
+    await driveRequest(
+      `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(file.id)}`,
+      {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          name: newName.trim()
+        })
       }
+    );
+
+    showDriveMessage("File renamed.", "success");
+    loadFiles();
+
+  } catch (error) {
+    showDriveMessage(friendlyError(error), "error");
+  }
+}
+
+
+/* =========================================
+   DELETE FILE
+========================================= */
+
+async function deleteFile(file) {
+  if (!confirm(`Move "${file.name}" to trash?`)) return;
+
+  try {
+    await driveRequest(
+      `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(file.id)}`,
+      {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          trashed: true
+        })
+      }
+    );
+
+    showDriveMessage("File moved to trash.", "success");
+    loadFiles();
+
+  } catch (error) {
+    showDriveMessage(friendlyError(error), "error");
+  }
+}
+
+
+/* =========================================
+   UPLOAD FILE
+========================================= */
+
+$("uploadBtn").addEventListener("click", () => {
+  if (!selectedFolder) {
+    showDriveMessage("Choose a folder first.", "error");
+    return;
+  }
+
+  $("uploadInput").click();
+});
+
+$("uploadInput").addEventListener("change", async event => {
+  const file = event.target.files?.[0];
+
+  if (!file || !selectedFolder) return;
+
+  try {
+    showDriveMessage("Uploading " + file.name + "...");
+
+    const metadata = {
+      name: file.name,
+      parents: [selectedFolder]
     };
+
+    const boundary = "-------CardhollowUploadBoundary";
+    const delimiter = "\r\n--" + boundary + "\r\n";
+    const closeDelimiter = "\r\n--" + boundary + "--";
+
+    const multipartBody = new Blob([
+      delimiter,
+      "Content-Type: application/json; charset=UTF-8\r\n\r\n",
+      JSON.stringify(metadata),
+      delimiter,
+      "Content-Type: " + (file.type || "application/octet-stream") + "\r\n\r\n",
+      file,
+      closeDelimiter
+    ]);
+
+    const response = await driveRequest(
+      "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "multipart/related; boundary=" + boundary
+        },
+        body: multipartBody
+      }
+    );
+
+    await response.json();
+
+    showDriveMessage("Upload complete.", "success");
+    loadFiles();
+
+  } catch (error) {
+    showDriveMessage(friendlyError(error), "error");
+  } finally {
+    event.target.value = "";
+  }
+});
 
 </script>
 </body>
